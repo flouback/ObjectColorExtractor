@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ObjectColorExtractor.ViewModels"
+             x:Class="ObjectColorExtractor.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="Object &amp; Color">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30,20" Spacing="16">
+
+            <!-- Shown only while the on-device model is missing -->
+            <Border IsVisible="{Binding IsDownloadPanelVisible}" Padding="16" StrokeThickness="1" Stroke="LightGray">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="The language model runs on this device and must be downloaded once."
+                           FontSize="14" />
+                    <Label Text="{Binding DownloadInfo}" FontSize="13" TextColor="Gray" />
+                    <ProgressBar Progress="{Binding DownloadProgress}" IsVisible="{Binding IsBusy}" />
+                    <Button Text="{Binding DownloadButtonText}" Command="{Binding DownloadCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Describe what you want" FontAttributes="Bold" FontSize="18" />
+            <Entry Text="{Binding Sentence}"
+                   Placeholder="e.g. I want a blue square"
+                   ReturnType="Go"
+                   ReturnCommand="{Binding ExtractCommand}" />
+
+            <Button Text="Extract" Command="{Binding ExtractCommand}" />
+
+            <Label Text="{Binding Status}" TextColor="Gray" FontSize="13" />
+
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                <Label Grid.Row="0" Grid.Column="0" Text="object:" FontAttributes="Bold" />
+                <Label Grid.Row="0" Grid.Column="1" Text="{Binding ObjectText}" />
+                <Label Grid.Row="1" Grid.Column="0" Text="color:" FontAttributes="Bold" />
+                <Label Grid.Row="1" Grid.Column="1" Text="{Binding ColorText}" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

@@ -1,0 +1,15 @@
+I want a blue square|square|blue
+I want a brown car|car|brown
+I want a car|car|
+Once upon a time there was a man spoken spanish.|man|
+I want a big car|car|
+The italian chef bought a red pan|pan|red
+I want a light blue bike|bike|light blue
+Can I get a black dog please|dog|black
+She speaks french and owns a cat|cat|
+I would like a fast green train|train|green
+I need a pink umbrella|umbrella|pink
+Give me an old wooden chair|chair|
+The german engineer drives a silver car|car|silver
+I want a navy jacket|jacket|navy
+A happy child with a yellow kite|kite|yellow
