@@ -1,0 +1,86 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Builds the app in the default mode (model downloaded on first run), so CI never needs
+# the model weights. Each job builds one target framework only.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      # Plain .NET tests: no MAUI workload, no device, no model files.
+      - name: Test
+        run: dotnet test tests/ObjectColorExtractor.Tests
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '21'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      # .NET 11 Android needs the API 37 platform. Running this accepts the Android SDK licences.
+      - name: Install Android API 37
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "platforms;android-37.0"
+
+      - name: Build
+        run: >
+          dotnet build ObjectColorExtractor.csproj -c Release
+          -p:TargetFrameworks=net11.0-android -p:Device=
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # The .NET 11 iOS pack requires Xcode 27.2. This step fails if the runner image
+      # does not have it yet; then pin another runner image or wait for the image update.
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '27.2'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install MAUI iOS workload
+        run: dotnet workload install maui-ios
+
+      # Simulator build: no code signing needed.
+      - name: Build
+        run: >
+          dotnet build ObjectColorExtractor.csproj -c Release
+          -p:TargetFrameworks=net11.0-ios -p:RuntimeIdentifier=iossimulator-arm64
